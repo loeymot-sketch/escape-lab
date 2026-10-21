@@ -126,6 +126,8 @@ test('the four laboratory cards form balanced rows at laptop and desktop widths'
     await page.setViewportSize({ width, height: 900 });
     await resetDemo(page);
     await stable(page);
+    // The cards enter with a staggered animation (visual-refresh.css): measure the layout once it has finished, not a frame of it.
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'));
     const cards = await page.locator('.lab-strip .lab-card').evaluateAll((items) => items.map((item) => {
       const box = item.getBoundingClientRect();
       return { x: Math.round(box.x), y: Math.round(box.y) };

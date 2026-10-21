@@ -37,7 +37,7 @@ Les dix missions intégrées forment un catalogue verrouillé et très testé (f
 - **Résultats par classe** : filtre de classe sur les résultats (`GET /api/studio/rooms/:id/results?classId=`), limité aux classes de l'enseignant.
 - **Partage entre enseignants** : export d'une salle en fichier JSON et import depuis la liste ; les images envoyées par un autre enseignant ne voyagent pas et sont signalées.
 - **XP (décision du propriétaire)** : le meilleur score de chaque étudiant sur une salle compte en XP pour son niveau et le classement (y compris hebdomadaire), comme une mission ; seule une amélioration rapporte à nouveau, et l'XP acquise reste si la salle est supprimée. La fin de salle affiche « +N XP ». La classe simulée de la démonstration ne gagne pas d'XP sur les salles, pour que les chiffres préparés restent identiques.
-- **Création de zone au clavier** : « Ajouter un cercle / un rectangle au centre », puis placement par les champs x / y / rayon, sans souris.
+- **Zones au clavier** : « Ajouter un cercle / un rectangle au centre », puis, l'image ayant le focus, flèches pour déplacer (Maj : 10 px), + / − pour redimensionner, [ / ] pour changer de zone ; ou saisie des valeurs x / y / rayon.
 
 ### Garanties techniques
 - Les identifiants montrés à l'étudiant (options, éléments, zones, colonne de droite) sont des **jetons opaques par tentative** (dérivés d'un sel secret) : ils ne trahissent ni la bonne réponse ni les leurres.

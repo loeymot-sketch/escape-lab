@@ -167,6 +167,14 @@ test.describe('Teacher Studio', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('.zone-list li')).toHaveCount(1);
     await expect(page.locator('.zone-list li').first().getByLabel('x', { exact: true })).toHaveValue('836');
+    // Then moved with the keyboard on the picture itself.
+    await page.locator('.room-picture-frame.editing').focus();
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('+');
+    await expect(page.locator('.zone-list li').first().getByLabel('x', { exact: true })).toHaveValue('846');
+    await expect(page.locator('.zone-list li').first().getByLabel('y', { exact: true })).toHaveValue('472');
+    await expect(page.locator('.zone-list li').first().getByLabel('radius')).toHaveValue('76');
 
     await page.getByRole('button', { name: 'All rooms' }).click();
     await page.getByRole('button', { name: 'Leave without saving' }).click();

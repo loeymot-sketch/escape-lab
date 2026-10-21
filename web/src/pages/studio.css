@@ -126,6 +126,7 @@
 .hotspot-toolbar button.active{border-color:var(--teal);color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .hotspot-canvas{display:grid;gap:8px}
 .room-picture-frame.editing{cursor:crosshair;max-height:none}
+.room-picture-frame.editing:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .room-picture-frame.editing.tool-select{cursor:grab}
 .room-picture-frame.editing svg{pointer-events:none}
 .zone-selected{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}

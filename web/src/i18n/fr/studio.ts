@@ -472,7 +472,9 @@ export default {
   'This file is not an Escape Lab room.': 'Ce fichier n’est pas une salle Escape Lab.',
   'Add a circle in the middle': 'Ajouter un cercle au centre',
   'Add a rectangle in the middle': 'Ajouter un rectangle au centre',
-  'Then move it with the x and y fields: no mouse needed.': 'Placez-le ensuite avec les champs x et y : pas besoin de souris.',
+  'Then focus the picture and move it with the arrow keys, or type x and y: no mouse needed.': 'Placez-le ensuite avec les flèches du clavier sur l’image, ou tapez x et y : pas besoin de souris.',
+  'Zone {n} selected: arrows move it (Shift: 10 px), + and - resize it, [ and ] select another zone.': 'Zone {n} sélectionnée : les flèches la déplacent (Maj : 10 px), + et − la redimensionnent, [ et ] changent de zone.',
+  'Picture of the question: add or select a zone to move it with the keyboard.': 'Image de la question : ajoutez ou sélectionnez une zone pour la déplacer au clavier.',
   'Class not found.': 'Classe introuvable.',
   // disciplines
   Immunology: 'Immunologie',

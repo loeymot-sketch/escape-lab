@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { AlertTriangle, ArrowDown, ArrowUp, Circle, Crosshair, ImagePlus, MousePointer2, Plus, Square, Trash2, Upload, X } from 'lucide-react';
 import { ApiError, api } from '../lib/api';
 import { expectRecord, imageSrc, move, newId, toNatural, zoneDistance, type LibraryImage, type MediaItem, type Question, type QuestionType, type RoomImage, type Zone } from '../lib/rooms';
@@ -247,6 +247,24 @@ export function HotspotEditor({ q, onChange }: { q: Question & { type: 'hotspot'
     setTool('select');
   };
   const sel = q.zones.find((z) => z.id === selected) ?? null;
+  /** Keyboard on the picture: arrows move the selected zone (Shift: 10 px), + / - resize it, Tab-free zone switching with [ and ]. */
+  const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!sel) return;
+    const step = e.shiftKey ? 10 : 1;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (moves[e.key]) {
+      e.preventDefault();
+      update(sel.id, clampZone({ ...sel, x: sel.x + moves[e.key]![0], y: sel.y + moves[e.key]![1] }));
+    } else if (e.key === '+' || e.key === '=' || e.key === '-') {
+      e.preventDefault();
+      const d = (e.key === '-' ? -1 : 1) * step;
+      update(sel.id, sel.shape === 'circle' ? { r: Math.max(2, (sel.r ?? 10) + d) } : { w: Math.max(2, (sel.w ?? 10) + d), h: Math.max(2, (sel.h ?? 10) + d) });
+    } else if (e.key === ']' || e.key === '[') {
+      e.preventDefault();
+      const i = q.zones.findIndex((z) => z.id === sel.id);
+      setSelected(q.zones[(i + (e.key === ']' ? 1 : q.zones.length - 1)) % q.zones.length]!.id);
+    }
+  };
   const screenTol = Math.round(q.tolerance * scale * 10) / 10;
   const rightCount = q.zones.filter((z) => !z.trap).length;
 
@@ -260,7 +278,7 @@ export function HotspotEditor({ q, onChange }: { q: Question & { type: 'hotspot'
       <div className="studio-inline">
         <button type="button" className="text-button" onClick={() => addCentred('circle')}><Plus size={14} aria-hidden="true" /> {t('Add a circle in the middle')}</button>
         <button type="button" className="text-button" onClick={() => addCentred('rect')}><Plus size={14} aria-hidden="true" /> {t('Add a rectangle in the middle')}</button>
-        <span className="studio-help">{t('Then move it with the x and y fields: no mouse needed.')}</span>
+        <span className="studio-help">{t('Then focus the picture and move it with the arrow keys, or type x and y: no mouse needed.')}</span>
       </div>
       <p className="studio-help">
         {tool === 'circle' ? t('Press on the centre and drag to the edge. A simple click makes a small circle.')
@@ -274,6 +292,8 @@ export function HotspotEditor({ q, onChange }: { q: Question & { type: 'hotspot'
           className={`room-picture-frame editing tool-${tool}`}
           style={{ aspectRatio: `${img.width} / ${img.height}` }}
           onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={() => { setDraft(null); setDrag(null); }}
+          tabIndex={0} role="application" onKeyDown={onKey}
+          aria-label={sel ? t('Zone {n} selected: arrows move it (Shift: 10 px), + and - resize it, [ and ] select another zone.', { n: q.zones.indexOf(sel) + 1 }) : t('Picture of the question: add or select a zone to move it with the keyboard.')}
         >
           <img src={imageSrc(img) ?? ''} alt={img.alt} draggable={false} />
           <svg viewBox={`0 0 ${img.width} ${img.height}`} preserveAspectRatio="none" aria-hidden="true">
