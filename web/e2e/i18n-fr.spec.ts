@@ -189,11 +189,10 @@ test.describe('French walk: every screen, switched in place', () => {
     // Everything but the Master Lab is unlocked by finishing the missions through the API; each engine is then opened as a replay.
     for (const id of ['hem-01', 'hem-02', 'hem-03', 'mic-01', 'mic-02', 'bio-01', 'bio-02']) await completeMissionViaApi(token, id);
     await openAs(page, token);
-    const engines: [string, number, string][] = [['hem-02', 0, 'decision'], ['mic-02', 0, 'order'], ['mic-03', 0, 'match'], ['bio-02', 0, 'point with a text version'], ['bio-03', 0, 'choice stepper']];
+    const engines: [string, number, string][] = [['hem-02', 0, 'decision'], ['mic-02', 0, 'order'], ['mic-03', 0, 'match'], ['bio-02', 0, 'choice'], ['bio-03', 0, 'choice stepper']];
     for (const [mission, step, label] of engines) {
       await openAttemptAt(page, mission, step);
       await expect(page.locator('.case-panel h1')).toBeVisible();
-      if (mission === 'bio-02') await page.getByText('Text version of this image', { exact: true }).click();
       await inFrench(page, `${label} (${mission})`);
     }
   });
@@ -307,15 +306,14 @@ test.describe('French on a phone', () => {
     await inFrench(page, 'phone: About and demo guide', { targets: true });
   });
 
-  test('the Lab Value Hacker text version and a decision mission fit a 320 px phone in French', async ({ page }) => {
+  test('the liver questions, a decision, an order and a matching mission fit a 320 px phone in French', async ({ page }) => {
     test.setTimeout(240_000);
     const token = await freshStudent();
     for (const id of ['hem-01', 'hem-02', 'hem-03', 'mic-01', 'mic-02', 'bio-01']) await completeMissionViaApi(token, id);
     await openAs(page, token);
-    for (const [mission, label] of [['hem-02', 'decision'], ['mic-02', 'order'], ['mic-03', 'match'], ['bio-02', 'text version']] as const) {
+    for (const [mission, label] of [['hem-02', 'decision'], ['mic-02', 'order'], ['mic-03', 'match'], ['bio-02', 'choice']] as const) {
       await openAttemptAt(page, mission, 0);
       await expect(page.locator('.case-panel h1')).toBeVisible();
-      if (mission === 'bio-02') await page.getByText('Text version of this image', { exact: true }).click();
       await inFrench(page, `phone: ${label} (${mission})`, { targets: true });
     }
   });

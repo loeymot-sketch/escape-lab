@@ -196,54 +196,67 @@ const mic3: Step[] = [{
 }];
 
 // -------------------------------------------------------- Clinical biochemistry
+// Missions bio-01 and bio-02: case and questions written by the project owner in French (the exact wording is the French text in
+// web/src/i18n/fr/content-b.ts; the English here is a translation awaiting faculty review). The owner wrote no hints, so none are offered.
+const REREAD_CASE = 'Re-read the clinical picture and the panel before answering again.';
+const REREAD_QUESTION = 'Re-read the question and compare each proposal before answering again.';
+
 const bio1: Step[] = [
   {
     id: 'bio-01-s1', kind: 'choice', competency: BIO,
-    context: '67-year-old man, reduced urine output after surgery.',
-    prompt: 'Which organ is most likely failing?',
-    data: { options: abcd('Liver', 'Pancreas', 'Heart', 'Kidney'),
-      values: [{ name: 'Creatinine', value: '4.2', unit: 'mg/dL', ref: '0.7-1.3', flag: 'H' }, { name: 'BUN', value: '62', unit: 'mg/dL', ref: '7-20', flag: 'H' }] },
-    key: { kind: 'choice', answer: 'D' },
-    explanation: 'Creatinine and BUN (blood urea nitrogen) rising together with low urine output indicate reduced glomerular filtration.',
-    recheck: 'Which organ clears creatinine?',
-    hints: ['Both markers are cleared by the same organ.'],
+    context: 'Mrs S., 52, presents with intense pain under the right ribs, with frank jaundice, itching (pruritus), very dark urine and pale stools.',
+    prompt: 'Which biochemical syndrome predominates on this panel?',
+    data: { options: abcd('Pure cytolysis', 'Cholestasis', 'Hepatocellular insufficiency'), values: [
+      { name: 'ALT', value: '65', unit: 'IU/L', ref: '7-50', flag: 'H' },
+      { name: 'ALP', value: '680', unit: 'IU/L', ref: '100-290', flag: 'H' },
+      { name: 'GGT', value: '320', unit: 'IU/L', ref: '<40', flag: 'H' },
+      { name: 'Total bilirubin', value: '140', unit: 'µmol/L', ref: '<17', flag: 'H' },
+      { name: 'Conjugated bilirubin', value: '115', unit: 'µmol/L', ref: '<5', flag: 'H' }] },
+    key: { kind: 'choice', answer: 'B' },
+    explanation: 'Major rise in ALP, GGT and conjugated bilirubin.',
+    recheck: REREAD_CASE,
+    hints: [],
   },
   {
     id: 'bio-01-s2', kind: 'choice', competency: BIO,
-    prompt: 'Which result is the most immediately life-threatening if confirmed?',
-    data: { options: abcd('Creatinine 4.2 mg/dL', 'BUN 62 mg/dL', 'Potassium 6.1 mmol/L', 'Sodium 138 mmol/L'),
-      values: [{ name: 'Potassium', value: '6.1', unit: 'mmol/L', ref: '3.5-5.1', flag: 'HH' }, { name: 'Sodium', value: '138', unit: 'mmol/L', ref: '135-145' }] },
-    key: { kind: 'choice', answer: 'C' },
-    explanation: 'Hyperkalemia can trigger life-threatening arrhythmias, so a potassium of 6.1 mmol/L in a patient with falling renal function is notified at once and confirmed urgently (repeat sample and ECG).',
-    recheck: 'Which abnormal value can stop the heart before the others cause harm?',
-    hints: ['Think about which electrolyte controls cardiac conduction.'],
+    prompt: 'Why is the urine dark and the stool pale?',
+    data: { options: abcd('Massive destruction of red blood cells', 'Because conjugated bilirubin is water-soluble (it passes into the urine) and no longer reaches the intestine', 'Defective albumin synthesis') },
+    key: { kind: 'choice', answer: 'B' },
+    explanation: 'Conjugated bilirubin is water-soluble (it passes into the urine) and no longer reaches the intestine.',
+    recheck: REREAD_CASE,
+    hints: [],
   },
   {
     id: 'bio-01-s3', kind: 'choice', competency: BIO,
-    prompt: 'Before calling it, which action best rules out pseudohyperkalemia?',
-    data: { options: abcd('Repeat potassium on a non-hemolyzed sample', 'Repeat sodium', 'Add a glucose measurement', 'Wait until tomorrow') },
-    key: { kind: 'choice', answer: 'A' },
-    explanation: 'Hemolysis releases intracellular potassium and falsely raises the result, so confirm on a clean sample while the clinician is notified.',
-    recheck: 'What in the tube itself could raise potassium?',
-    hints: ['Check the hemolysis index first.'],
+    prompt: 'Which pre-analytical precaution was essential when measuring this bilirubin?',
+    data: { options: abcd('Carry the tube on ice', 'Protect the tube from light', 'Use a tube containing EDTA') },
+    key: { kind: 'choice', answer: 'B' },
+    explanation: 'The tube must be protected from light because bilirubin is very photosensitive.',
+    recheck: REREAD_QUESTION,
+    hints: [],
   },
 ];
 
-const bio2: Step[] = [{
-  id: 'bio-02-s1', kind: 'point', competency: BIO,
-  context: 'Panel from a morning draw. Hemolysis index 3+ (illustrative scale). Apart from the one discordant result, the panel is consistent with the patient.',
-  prompt: 'Identify the pre-analytical clue, then the result most likely affected.',
-  data: { image: { asset: 'panel-hemolysis-01', caption: 'Chemistry panel with specimen indices' }, pointTargets: [
-    { id: 'hemolysis-index', label: 'Hemolysis index' }, { id: 'potassium-result', label: 'Potassium result' },
-  ] },
-  // Measured on chemistry-panel.svg: hemolysis pill (290,167 of 1600x900), potassium row (880,395 of 1600x900).
-  key: { kind: 'point', x: 55, y: 43.9, r: 5.5, targets: [
-    { id: 'hemolysis-index', x: 18.1, y: 18.6, r: 8, selection: 'Hemolysis index' }, { id: 'potassium-result', x: 55, y: 43.9, r: 5.5, selection: 'Potassium' },
-  ] },
-  explanation: 'The hemolysis index identifies the specimen problem, and hemolysis releases intracellular potassium. The two observations together explain why this result must be questioned.',
-  recheck: 'Which analyte is concentrated inside red cells?',
-  hints: ['Look at the specimen indices before the values.', 'Only one value is out of step with the rest.'],
-}];
+const bio2: Step[] = [
+  {
+    id: 'bio-02-s1', kind: 'choice', competency: BIO,
+    prompt: 'Which enzyme marker is the most specific for liver injury?',
+    data: { options: abcd('AST (aspartate aminotransferase)', 'ALT (alanine aminotransferase)', 'LDH (lactate dehydrogenase)') },
+    key: { kind: 'choice', answer: 'B' },
+    explanation: 'ALT is the most specific enzyme marker of liver injury.',
+    recheck: REREAD_QUESTION,
+    hints: [],
+  },
+  {
+    id: 'bio-02-s2', kind: 'choice', competency: BIO,
+    prompt: 'Which particular pattern is seen on serum protein electrophoresis in decompensated cirrhosis?',
+    data: { options: abcd('A monoclonal peak in the gamma zone', 'A beta-gamma bridge', 'Hyperalbuminemia') },
+    key: { kind: 'choice', answer: 'B' },
+    explanation: 'The fall in albumin comes with a rise in IgA that fuses the beta and gamma zones.',
+    recheck: REREAD_QUESTION,
+    hints: [],
+  },
+];
 
 const bio3: Step[] = [
   {
@@ -342,8 +355,8 @@ export const MISSIONS: Mission[] = [
   m('mic-01', 'microbiology', 1, 'Microbe Detective', 'stepper', 'Foundation', 7, 420, 3, mic1),
   m('mic-02', 'microbiology', 2, 'Gram Stain Challenge', 'drag_order', 'Foundation', 4, 240, 8, mic2),
   m('mic-03', 'microbiology', 3, 'Petri Dish Mystery', 'matching', 'Intermediate', 6, 360, 5, mic3),
-  m('bio-01', 'biochemistry', 1, 'Organ Rescue Mission', 'stepper', 'Intermediate', 8, 480, 9, bio1),
-  m('bio-02', 'biochemistry', 2, 'Lab Value Hacker', 'image_identify', 'Intermediate', 4, 240, 1, bio2),
+  m('bio-01', 'biochemistry', 1, 'Clinical Case 1: The Biliary Obstruction Emergency', 'stepper', 'Intermediate', 8, 480, 9, bio1),
+  m('bio-02', 'biochemistry', 2, 'Lab Value Hacker', 'stepper', 'Intermediate', 4, 240, 1, bio2),
   m('bio-03', 'biochemistry', 3, 'Acid-Base Emergency', 'stepper', 'Advanced', 10, 600, 6, bio3),
   m('master-01', 'master', 1, 'Clinical Detective', 'stepper', 'Advanced', 15, 900, undefined, master, MASTER_SCORING),
 ];

@@ -10,7 +10,7 @@ import { BadgesPage, LeaderboardPage, LabResults, Profile, ProgressHub, loadSett
 import { GuestGate, Shell, requestShellFocus, type GuestBusy } from './pages/shell';
 import { Dashboard, LabLobbyPage, LabMap } from './pages/student';
 import { getLang, loadFrench, t, useLang } from './i18n';
-import { NavContext, resolveView, type Nav, type View } from './ui/common';
+import { NavContext, resolveView, type Nav, type View, guardedLeave } from './ui/common';
 import { ErrorBoundary, ErrorPanel, LoadingPanel, describeError, useLoad } from './ui/state';
 import './styles.css';
 import './accessibility.css';
@@ -382,9 +382,9 @@ function Ready({ me, view: requestedView, setView, labSlug, setLabSlug, student,
       <Shell
         teacher={teacher}
         view={view}
-        setView={nav.go}
-        resetGuest={() => void resetGuest()}
-        switchGuest={() => void switchGuest()}
+        setView={(next) => { if (next === view) nav.go(next); else guardedLeave(() => nav.go(next)); }}
+        resetGuest={() => guardedLeave(() => void resetGuest())}
+        switchGuest={() => guardedLeave(() => void switchGuest())}
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
         error={failure === null ? '' : describeError(failure.cause)}

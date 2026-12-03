@@ -38,7 +38,22 @@ export function Toggle({ checked, onChange, label, help }: { checked: boolean; o
   );
 }
 
-const num = (v: string, fallback: number) => { const n = Number(v.replace(',', '.')); return Number.isFinite(n) ? n : fallback; };
+/** A number field that never rewrites what is being typed: "-", "" or an out-of-range start stay as typed, a valid value is committed at once,
+ *  and leaving the field brings it back into range (or back to the last value). */
+export function NumberInput({ value, onCommit, min = -Infinity, max = Infinity, integer = false, ...rest }: {
+  value: number; onCommit: (n: number) => void; min?: number; max?: number; integer?: boolean; id?: string; 'aria-label'?: string;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const parse = (text: string) => { const n = Number(text.replace(',', '.')); return text.trim() === '' || !Number.isFinite(n) ? null : integer ? Math.round(n) : n; };
+  return (
+    <input
+      {...rest} type="number" step={integer ? 1 : 'any'} min={Number.isFinite(min) ? min : undefined} max={Number.isFinite(max) ? max : undefined}
+      value={draft ?? String(value)}
+      onChange={(e) => { const text = e.target.value; setDraft(text); const n = parse(text); if (n !== null && n >= min && n <= max) onCommit(n); }}
+      onBlur={() => { const n = draft === null ? null : parse(draft); if (n !== null) onCommit(Math.max(min, Math.min(max, n))); setDraft(null); }}
+    />
+  );
+}
 
 // ------------------------------------------------------------------ pictures
 /** Shrinks a big picture in the browser before upload (long side 2400 px), so a phone photo fits the 4 MB limit. */
@@ -316,7 +331,7 @@ export function HotspotEditor({ q, onChange }: { q: Question & { type: 'hotspot'
           {(id) => (
             <div className="studio-range">
               <input id={id} type="range" min={0} max={40} step={1} value={q.tolerance} onChange={(e) => onChange({ ...q, tolerance: Number(e.target.value) })} />
-              <input type="number" min={0} max={100} value={q.tolerance} aria-label={t('Tolerance in pixels')} onChange={(e) => onChange({ ...q, tolerance: Math.max(0, Math.min(100, Math.round(num(e.target.value, q.tolerance)))) })} />
+              <NumberInput integer min={0} max={100} value={q.tolerance} aria-label={t('Tolerance in pixels')} onCommit={(n) => onChange({ ...q, tolerance: n })} />
             </div>
           )}
         </Field>
@@ -338,16 +353,16 @@ export function HotspotEditor({ q, onChange }: { q: Question & { type: 'hotspot'
             <div className="zone-geometry">
               {z.shape === 'circle' ? (
                 <>
-                  <label>x <input type="number" value={z.x} onChange={(e) => update(z.id, clampZone({ ...z, x: num(e.target.value, z.x) }))} /></label>
-                  <label>y <input type="number" value={z.y} onChange={(e) => update(z.id, clampZone({ ...z, y: num(e.target.value, z.y) }))} /></label>
-                  <label>{t('radius')} <input type="number" min={2} value={z.r} onChange={(e) => update(z.id, { r: Math.max(2, Math.round(num(e.target.value, z.r ?? 10))) })} /></label>
+                  <label>x <NumberInput value={z.x} onCommit={(n) => update(z.id, clampZone({ ...z, x: n }))} /></label>
+                  <label>y <NumberInput value={z.y} onCommit={(n) => update(z.id, clampZone({ ...z, y: n }))} /></label>
+                  <label>{t('radius')} <NumberInput integer min={2} value={z.r ?? 10} onCommit={(n) => update(z.id, { r: n })} /></label>
                 </>
               ) : (
                 <>
-                  <label>x <input type="number" value={z.x} onChange={(e) => update(z.id, clampZone({ ...z, x: num(e.target.value, z.x) }))} /></label>
-                  <label>y <input type="number" value={z.y} onChange={(e) => update(z.id, clampZone({ ...z, y: num(e.target.value, z.y) }))} /></label>
-                  <label>{t('width')} <input type="number" min={2} value={z.w} onChange={(e) => update(z.id, { w: Math.max(2, Math.round(num(e.target.value, z.w ?? 10))) })} /></label>
-                  <label>{t('height')} <input type="number" min={2} value={z.h} onChange={(e) => update(z.id, { h: Math.max(2, Math.round(num(e.target.value, z.h ?? 10))) })} /></label>
+                  <label>x <NumberInput value={z.x} onCommit={(n) => update(z.id, clampZone({ ...z, x: n }))} /></label>
+                  <label>y <NumberInput value={z.y} onCommit={(n) => update(z.id, clampZone({ ...z, y: n }))} /></label>
+                  <label>{t('width')} <NumberInput integer min={2} value={z.w ?? 10} onCommit={(n) => update(z.id, { w: n })} /></label>
+                  <label>{t('height')} <NumberInput integer min={2} value={z.h ?? 10} onCommit={(n) => update(z.id, { h: n })} /></label>
                 </>
               )}
               <span className="studio-help">px</span>
@@ -418,18 +433,18 @@ export function QuestionEditor({ q, onChange, problems }: { q: Question; onChang
       {q.type === 'text' && (
         <>
           <StringList title={t('Accepted answers')} help={t('Accents, case, punctuation and extra spaces are ignored. Add every spelling a correct student might type.')} values={q.accepted} min={1} max={10} maxLength={120} onChange={(accepted) => onChange({ ...q, accepted })} />
-          <Toggle checked={q.typoTolerance} onChange={(v) => onChange({ ...q, typoTolerance: v })} label={t('Forgive one typo')} help={t('Only for answers of 5 letters or more, never for numbers.')} />
+          <Toggle checked={q.typoTolerance} onChange={(v) => onChange({ ...q, typoTolerance: v })} label={t('Forgive one typo')} help={t('Only for answers of 7 characters or more without digits; the first letter must be right.')} />
           <TrapList kind="text" traps={q.traps.map((x) => ({ key: x.answer, feedback: x.feedback }))} onChange={(traps) => onChange({ ...q, traps: traps.map((x) => ({ answer: x.key, feedback: x.feedback })) })} />
         </>
       )}
       {q.type === 'number' && (
         <>
           <div className="studio-row">
-            <Field label={t('Correct value')}>{(id) => <input id={id} type="number" step="any" value={q.value} onChange={(e) => onChange({ ...q, value: num(e.target.value, q.value) })} />}</Field>
-            <Field label={t('Tolerance (±)')}>{(id) => <input id={id} type="number" step="any" min={0} value={q.tolerance} onChange={(e) => onChange({ ...q, tolerance: Math.max(0, num(e.target.value, q.tolerance)) })} />}</Field>
+            <Field label={t('Correct value')}>{(id) => <NumberInput id={id} value={q.value} onCommit={(n) => onChange({ ...q, value: n })} />}</Field>
+            <Field label={t('Tolerance (±)')}>{(id) => <NumberInput id={id} min={0} value={q.tolerance} onCommit={(n) => onChange({ ...q, tolerance: n })} />}</Field>
             <Field label={t('Unit')}>{(id) => <input id={id} value={q.unit ?? ''} maxLength={30} onChange={(e) => onChange({ ...q, unit: e.target.value })} />}</Field>
           </div>
-          <TrapList kind="number" traps={q.traps.map((x) => ({ key: String(x.value), feedback: x.feedback }))} onChange={(traps) => onChange({ ...q, traps: traps.map((x) => ({ value: num(x.key, 0), feedback: x.feedback })) })} />
+          <TrapList kind="number" traps={q.traps.map((x) => ({ key: String(x.value), feedback: x.feedback }))} onChange={(traps) => onChange({ ...q, traps: traps.map((x) => ({ value: Number(x.key) || 0, feedback: x.feedback })) })} />
         </>
       )}
       {q.type === 'hotspot' && <HotspotEditor q={q} onChange={onChange} />}
@@ -466,7 +481,7 @@ export function QuestionEditor({ q, onChange, problems }: { q: Question; onChang
       )}
 
       <div className="studio-row">
-        <Field label={t('Points')}>{(id) => <input id={id} type="number" min={1} max={100} value={q.points} onChange={(e) => set({ points: Math.max(1, Math.min(100, Math.round(num(e.target.value, q.points)))) })} />}</Field>
+        <Field label={t('Points')}>{(id) => <NumberInput id={id} integer min={1} max={100} value={q.points} onCommit={(n) => set({ points: n })} />}</Field>
       </div>
       <StringList title={t('Hints (progressive)')} help={t('Each hint read costs 10% of the question\'s points. Never give the answer.')} values={q.hints} max={3} maxLength={300} onChange={(hints) => set({ hints })} />
       <Field label={t('Explanation shown after the answer')} wide>{(id) => <TextArea id={id} value={q.explanation} onChange={(v) => set({ explanation: v })} max={1200} rows={3} placeholder={t('Why the right answer is right.')} />}</Field>
@@ -519,7 +534,9 @@ function TrapList({ kind, traps, onChange }: { kind: 'text' | 'number'; traps: {
       <p className="studio-help">{kind === 'text' ? t('Typical wrong answers that deserve their own explanation (they are counted as traps in your results).') : t('Typical wrong values: wrong unit, forgotten conversion, a step skipped.')}</p>
       {traps.map((x, i) => (
         <div className="studio-list-row trap-row" key={i}>
-          <input value={x.key} type={kind === 'number' ? 'number' : 'text'} step="any" maxLength={120} aria-label={t('Trap answer {n}', { n: i + 1 })} onChange={(e) => onChange(traps.map((y, j) => (j === i ? { ...y, key: e.target.value } : y)))} />
+          {kind === 'number'
+            ? <NumberInput value={Number(x.key) || 0} aria-label={t('Trap answer {n}', { n: i + 1 })} onCommit={(n) => onChange(traps.map((y, j) => (j === i ? { ...y, key: String(n) } : y)))} />
+            : <input value={x.key} maxLength={120} aria-label={t('Trap answer {n}', { n: i + 1 })} onChange={(e) => onChange(traps.map((y, j) => (j === i ? { ...y, key: e.target.value } : y)))} />}
           <input value={x.feedback} maxLength={400} aria-label={t('Feedback for trap answer {n}', { n: i + 1 })} placeholder={t('Why it is wrong')} onChange={(e) => onChange(traps.map((y, j) => (j === i ? { ...y, feedback: e.target.value } : y)))} />
           <button type="button" className="icon-button" aria-label={t('Delete trap answer {n}', { n: i + 1 })} onClick={() => onChange(traps.filter((_, j) => j !== i))}><Trash2 size={14} aria-hidden="true" /></button>
         </div>

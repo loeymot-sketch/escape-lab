@@ -7,7 +7,7 @@ const snapshotStyle = fileURLToPath(new URL('./support/component-snapshots.css',
 const rooms = [
   { slug: 'hematology', tone: 'red', name: 'Hematology', fr: 'Hématologie', lab: 'Hematology Lab', mission: 'Blood Smear Code', emblem: 'droplet' },
   { slug: 'microbiology', tone: 'teal', name: 'Microbiology', fr: 'Microbiologie', lab: 'Microbiology Lab', mission: 'Petri Dish Mystery', emblem: 'microscope' },
-  { slug: 'biochemistry', tone: 'gold', name: 'Clinical Biochemistry', fr: 'Biochimie clinique', lab: 'Clinical Biochemistry Lab', mission: 'Organ Rescue Mission', emblem: 'flask-conical' },
+  { slug: 'biochemistry', tone: 'gold', name: 'Clinical Biochemistry', fr: 'Biochimie clinique', lab: 'Clinical Biochemistry Lab', mission: 'Clinical Case 1: The Biliary Obstruction Emergency', emblem: 'flask-conical' },
 ] as const;
 
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -73,7 +73,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 900]]
       await expect(mapCard.locator('.lab-card-scene')).toHaveScreenshot(`${room.slug}-map-${width}.png`, { animations: 'disabled', scale: 'css', maxDiffPixelRatio: 0.002, stylePath: snapshotStyle });
       await startMissionViaUi(page, room.lab, room.mission);
       const hero = page.locator('.mission-hero');
-      const missionSource = room.slug === 'hematology' ? 'mission-hematology-investigation' : room.slug === 'microbiology' ? 'mission-microbiology-petri' : '6.webp';
+      const missionSource = room.slug === 'hematology' ? 'mission-hematology-investigation' : room.slug === 'microbiology' ? 'mission-microbiology-petri' : '7.webp';
       await expect(hero.locator('img')).toHaveAttribute('src', new RegExp(missionSource));
       await expect.poll(() => hero.locator('img').evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1400);
       if (width < 500) await expect(hero.locator('.mission-kicker-divider')).toHaveCSS('display', 'none');

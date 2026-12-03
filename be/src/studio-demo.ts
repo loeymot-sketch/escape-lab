@@ -158,9 +158,10 @@ export const SHOWCASE: Array<{ id: string; doc: unknown; difficulty: number[] }>
           image: { asset: 'mission-microbiology-petri', alt: 'Boîte de Petri illustrative avec de grandes colonies duveteuses bleue, blanche et rose et de petites colonies lisses jaunes' },
           tolerance: 5, hints: [], explanation: 'Les colonies duveteuses à bords irréguliers évoquent des moisissures ; les petites colonies lisses et brillantes n’en sont pas.',
           zones: [
-            { id: 'blue', label: 'Grande colonie bleu-vert', shape: 'circle', x: 600, y: 490, r: 105 },
-            { id: 'white', label: 'Grande colonie blanche', shape: 'circle', x: 570, y: 628, r: 95 },
-            { id: 'pink', label: 'Grande colonie rose', shape: 'circle', x: 868, y: 545, r: 100 },
+            // Rectangles: seen in perspective the colonies are wide and flat, and circles took in the small colonies around them.
+            { id: 'blue', label: 'Grande colonie bleu-vert', shape: 'rect', x: 488, y: 440, w: 214, h: 92 },
+            { id: 'white', label: 'Grande colonie blanche', shape: 'rect', x: 482, y: 588, w: 186, h: 78 },
+            { id: 'pink', label: 'Grande colonie rose', shape: 'rect', x: 785, y: 498, w: 173, h: 88 },
             { id: 'yellow', label: 'Colonie jaune lisse en bas', shape: 'circle', x: 748, y: 660, r: 40, trap: true, feedback: 'Colonie lisse, brillante, à bords nets : ce n’est pas un aspect filamenteux.' },
             { id: 'yellow-left', label: 'Colonie jaune lisse à gauche', shape: 'circle', x: 445, y: 585, r: 28, trap: true, feedback: 'Petite colonie lisse et bombée : pas de filaments.' },
           ],
@@ -228,16 +229,22 @@ function respond(q: Question, pub: PublicQuestion, kind: Choice, rnd: () => numb
     case 'hotspot': {
       const right = q.zones.filter((z) => !z.trap);
       const traps = q.zones.filter((z) => z.trap);
+      // Centre and half-sizes of a zone: a rectangle stores its top-left corner, a circle its centre.
+      const frame = (z: (typeof q.zones)[number]) => z.shape === 'rect'
+        ? { cx: z.x + z.w! / 2, cy: z.y + z.h! / 2, rx: z.w! / 2, ry: z.h! / 2, reach: Math.hypot(z.w!, z.h!) / 2 }
+        : { cx: z.x, cy: z.y, rx: z.r ?? 20, ry: z.r ?? 20, reach: z.r ?? 20 };
       const inside = (z: (typeof q.zones)[number], spread: number) => {
+        const f = frame(z);
         const a = rnd() * 2 * Math.PI;
-        const d = Math.sqrt(rnd()) * (z.r ?? 20) * spread;
-        return { x: Math.round(z.x + d * Math.cos(a)), y: Math.round(z.y + d * Math.sin(a)) };
+        const d = Math.sqrt(rnd()) * spread;
+        return { x: Math.round(f.cx + d * f.rx * Math.cos(a)), y: Math.round(f.cy + d * f.ry * Math.sin(a)) };
       };
       const miss = (z: (typeof q.zones)[number]) => {
+        const f = frame(z);
         const a = rnd() * 2 * Math.PI;
-        const d = (z.r ?? 20) + q.tolerance + 15 + rnd() * 120;
+        const d = f.reach + q.tolerance + 15 + rnd() * 120;
         const w = q.image!.width; const h = q.image!.height;
-        return { x: Math.min(w, Math.max(0, Math.round(z.x + d * Math.cos(a)))), y: Math.min(h, Math.max(0, Math.round(z.y + d * Math.sin(a)))) };
+        return { x: Math.min(w, Math.max(0, Math.round(f.cx + d * Math.cos(a)))), y: Math.min(h, Math.max(0, Math.round(f.cy + d * Math.sin(a)))) };
       };
       const wrongClick = () => (kind === 'trap' && traps.length ? inside(pick(traps), 0.8) : miss(pick(right)));
       if (q.require === 'all') {

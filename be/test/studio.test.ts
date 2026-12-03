@@ -7,6 +7,7 @@ import type { Harness } from './helpers.ts';
 import { foldText, fromPublic, grade, inZone, publicQuestion, qualityCheck, seededShuffle, textMatches, validateRoomDoc } from '../src/rooms.ts';
 import type { Question } from '../src/rooms.ts';
 import { sniffImage } from '../src/media.ts';
+import { SHOWCASE } from '../src/studio-demo.ts';
 
 /** A real (tiny) PNG of the given size. */
 function png(width: number, height: number): Buffer {
@@ -547,4 +548,37 @@ test('audit fix: "learners reached" counts each student once, however many rooms
     assert.deepEqual(list.rooms.map((r: { stats: { students: number } }) => r.stats.students), [1, 1]);
     assert.equal(list.learners, 1);
   } finally { await h.close(); }
+});
+
+test('audit fix: the room list and the results page show the same average score', async () => {
+  const { h, teacher, student } = await setup();
+  try {
+    const room = await publishedRoom(h, teacher.token);
+    // 12.5% and 0%: averaging the exact shares gives 6%, averaging the per-attempt percentages gives 7%.
+    for (const score of [5, 0]) {
+      const started = await h.call('POST', `/api/rooms/${room.id}/start`, { token: student.token, body: {} });
+      assert.equal(started.status, 201, JSON.stringify(started.body));
+      h.app.db.prepare("UPDATE room_attempts SET status = 'completed', score = ?, max_score = 40, completed_at = started_at WHERE id = ?").run(score, started.body.attempt.attemptId);
+    }
+    const list = (await h.call('GET', '/api/studio/rooms', { token: teacher.token })).body;
+    const results = (await h.call('GET', `/api/studio/rooms/${room.id}/results`, { token: teacher.token })).body;
+    assert.equal(results.summary.avgPct, 7);
+    assert.equal(list.rooms[0].stats.avgPct, results.summary.avgPct);
+  } finally { await h.close(); }
+});
+
+test('audit fix: on the demo exam plate, only the three large filamentous colonies are accepted', () => {
+  const room = SHOWCASE.find((r) => r.id.includes('micro'))!;
+  const doc = validateRoomDoc(room.doc, noMedia);
+  const q = doc.questions.find((x) => x.id === 'mi-1')!;
+  const large = [{ x: 604, y: 494 }, { x: 571, y: 631 }, { x: 867, y: 544 }];
+  assert.equal(grade(q, { points: large }).correct, true);
+  // Centres of other colonies read off the picture: smooth yellow, small orange, small fluffy, cream and white ones.
+  const others = { yellowAbovePink: [815, 469], orange: [615, 420], smallFluffy: [672, 558], fluffyBelowPink: [879, 627], white: [787, 611], whiteLower: [817, 638], whiteRight: [944, 611], cream: [907, 473], whiteLeft: [497, 565], yellowBottom: [746, 660], yellowLeft: [445, 585] } as const;
+  for (const [name, [x, y]] of Object.entries(others)) {
+    for (const [i, replaced] of ['blue-green', 'white', 'pink'].entries()) {
+      const points = large.map((pt, j) => (j === i ? { x, y } : pt));
+      assert.equal(grade(q, { points }).correct, false, `${name} passed in place of the ${replaced} colony`);
+    }
+  }
 });

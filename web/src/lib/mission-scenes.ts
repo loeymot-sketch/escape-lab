@@ -4,7 +4,6 @@ import hematologySmear from '../assets/mission-hematology-smear.webp';
 import microbiologyCulture from '../assets/mission-microbiology-culture.webp';
 import microbiologyStain from '../assets/mission-microbiology-stain.webp';
 import biochemistryAcidBase from '../assets/mission-biochemistry-acid-base.webp';
-import biochemistryKidney from '../assets/mission-biochemistry-kidney.webp';
 import biochemistryPanel from '../assets/mission-biochemistry-panel.webp';
 import masterScene from '../assets/lab-master.webp';
 
@@ -19,7 +18,7 @@ const SCENES: Record<string, MissionScene> = {
   'mic-01': scene(microbiologyStain, 'Microbiology stain scene'),
   'mic-02': scene(microbiologyStain, 'Microbiology stain scene'),
   'mic-03': scene(microbiologyCulture, 'Microbiology culture scene'),
-  'bio-01': scene(biochemistryKidney, 'Biochemistry kidney scene'),
+  'bio-01': scene(biochemistryPanel, 'Biochemistry panel scene'),
   'bio-02': scene(biochemistryPanel, 'Biochemistry panel scene'),
   'bio-03': scene(biochemistryAcidBase, 'Acid-base scene'),
   'master-1': scene(masterScene, 'Master case scene'),

@@ -130,7 +130,8 @@ export class Studio {
   private roomStats(roomId: string) {
     const r = this.one<{ attempts: number; students: number; finished: number; avg: number | null }>(
       `SELECT COUNT(*) AS attempts, COUNT(DISTINCT user_id) AS students, SUM(status IN ('completed','timeout')) AS finished,
-        AVG(CASE WHEN status IN ('completed','timeout') AND max_score > 0 THEN 100.0 * score / max_score END) AS avg
+        -- The results page averages whole percentages (see results): the room list must show the very same figure.
+        AVG(CASE WHEN status IN ('completed','timeout') AND max_score > 0 THEN ROUND(100.0 * score / max_score) END) AS avg
        FROM room_attempts WHERE room_id = ?`, roomId)!;
     return { attempts: r.attempts, students: r.students, finished: r.finished ?? 0, avgPct: r.avg === null ? null : Math.round(r.avg) };
   }

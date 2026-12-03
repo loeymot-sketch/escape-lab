@@ -37,6 +37,21 @@ export function useNav(): Nav {
   return nav;
 }
 
+/** Asked before the app leaves the screen: it keeps `proceed` and calls it once the person agrees. */
+type LeaveGuard = (proceed: () => void) => void;
+let leaveGuard: LeaveGuard | null = null;
+export const guardedLeave = (proceed: () => void) => { if (leaveGuard) leaveGuard(proceed); else proceed(); };
+/** While `guard` is set, leaving through the app menu asks it first, and a reload or a closed tab asks through the browser. */
+export function useLeaveGuard(guard: LeaveGuard | null) {
+  useEffect(() => {
+    if (!guard) return;
+    leaveGuard = guard;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => { if (leaveGuard === guard) leaveGuard = null; window.removeEventListener('beforeunload', warn); };
+  }, [guard]);
+}
+
 /** Keeps the browser tab title in step with the screen. */
 export function useDocumentTitle(title: string) {
   const lang = useLang();

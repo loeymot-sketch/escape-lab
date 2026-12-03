@@ -27,7 +27,8 @@ const labArtwork = (missionId: string, ordinal: number) => {
   const n = +missionId.at(-1)!;
   if (missionId[2] === 'm') return n === 1 ? hematologyArt : `/${n}.webp`;
   if (missionId[2] === 'c') return n === 3 ? microbiologyArt : `/${n + 3}.webp`;
-  if (missionId[2] === 'o') return n === 3 ? biochemistryArt : `/${n + 5}.webp`;
+  // bio-01 is a liver case: it shares the organ-panel scene of bio-02 (/6.webp pictures a kidney).
+  if (missionId[2] === 'o') return n === 3 ? biochemistryArt : '/7.webp';
   return `/${missionId[2] === 's' ? ordinal + 7 : 13}.webp`;
 };
 
@@ -513,7 +514,7 @@ export function Mission({ initial, onExit, onDone, onReturnToLab, onStartMission
     </div>
   );
 
-  const assistant = narrow
+  const assistant = step.hintsAvailable === 0 ? null : narrow
     ? (
       <div className="assistant-inline">
         <div className="eyebrow">{t('LAB ASSISTANT · BETA')}</div>
@@ -604,7 +605,7 @@ export function Mission({ initial, onExit, onDone, onReturnToLab, onStartMission
                 {revealed.map((v, i) => (
                   <div className={`value ${v.flag ? 'flagged' : ''}`} role="listitem" key={`${v.name}-${i}`}>
                     <span>{t(v.name)}</span>
-                    <b>{v.value} <small>{v.unit}</small></b>
+                    <b>{v.value} <small>{v.unit && t(v.unit)}</small></b>
                     {v.ref && <em>{t('Reference {ref}', { ref: v.ref })}</em>}
                     {v.flag ? <strong className="flag">{t(FLAG_WORDS[v.flag] ?? v.flag)}</strong> : null}
                   </div>

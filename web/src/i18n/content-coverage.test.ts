@@ -14,7 +14,7 @@ const strings = new Map<string, string>();
 })({ LABS: content.LABS, MISSIONS: content.MISSIONS, MASTER_SCORING: content.MASTER_SCORING }, 'content');
 
 /** Texts that are the same in French on purpose: species names, analyte abbreviations, units, bare option values. */
-const SAME_IN_FRENCH = /^(?:[^A-Za-zÀ-ÿ]*|(?:[A-Z][a-z]+ [a-z]+(?: [a-z]+)?)|[A-Z0-9][A-Za-z0-9₂₃ ]{0,10}|(?:Streptococcus|Enterococcus|Staphylococcus|Clostridium|Micrococcus|BUN|WBC|CRP|HCO3|PaCO2|MCV|MCHC|TIBC|RDW|Potassium|Sodium|mmol\/L|mmHg|Catalase|Coagulase \(tube\)|(?:BUN|Potassium|Sodium) [\d.]+ (?:mg\/dL|mmol\/L)))$/;
+const SAME_IN_FRENCH = /^(?:[^A-Za-zÀ-ÿ]*|(?:[A-Z][a-z]+ [a-z]+(?: [a-z]+)?)|[A-Z0-9][A-Za-z0-9₂₃ ]{0,10}|(?:Streptococcus|Enterococcus|Staphylococcus|Clostridium|Micrococcus|BUN|WBC|CRP|HCO3|PaCO2|MCV|MCHC|TIBC|RDW|Potassium|Sodium|mmol\/L|µmol\/L|mmHg|Catalase|Coagulase \(tube\)|(?:BUN|Potassium|Sodium) [\d.]+ (?:mg\/dL|mmol\/L)))$/;
 
 describe('French mission content', () => {
   it('has a French text for every learner-facing content string', () => {
