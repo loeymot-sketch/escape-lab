@@ -73,7 +73,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 900]]
       await expect(mapCard.locator('.lab-card-scene')).toHaveScreenshot(`${room.slug}-map-${width}.png`, { animations: 'disabled', scale: 'css', maxDiffPixelRatio: 0.002, stylePath: snapshotStyle });
       await startMissionViaUi(page, room.lab, room.mission);
       const hero = page.locator('.mission-hero');
-      const missionSource = room.slug === 'hematology' ? 'mission-hematology-investigation' : room.slug === 'microbiology' ? 'mission-microbiology-petri' : '6.webp';
+      const missionSource = room.slug === 'hematology' ? 'mission-hematology-investigation' : room.slug === 'microbiology' ? 'mission-microbiology-petri' : '7.webp';
       await expect(hero.locator('img')).toHaveAttribute('src', new RegExp(missionSource));
       await expect.poll(() => hero.locator('img').evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1400);
       if (width < 500) await expect(hero.locator('.mission-kicker-divider')).toHaveCSS('display', 'none');

@@ -34,3 +34,23 @@ Regression tests: `web/e2e/audit-2026-12-03.spec.ts`, `web/e2e/mobile.spec.ts` (
 ## Not covered by the captures
 
 Studio editor Settings and Quality tabs, preview, per-attempt answers, class filter, CSV export, results pages of the two other showcase rooms (parts of these are exercised by the browser suite).
+
+## Third round and content change (same day)
+
+Round 3 re-ran the earlier captures and added the screens never reviewed (editor, preview, results of every room, student exam and review). It was **not clean**: 7 blocking findings. All were then fixed:
+
+| Defect | Regression test |
+|---|---|
+| Demo exam accepted a click on small colonies around the three large ones | `be/test/studio.test.ts` |
+| Room list and results page showed different average scores | `be/test/studio.test.ts` |
+| Picture description printed under the picture, giving answers away | `web/e2e/audit-2026-12-03-editor.spec.ts` |
+| Number fields rewrote typed values ("-2" stored as 2) | same file |
+| Typo-tolerance rule misstated to teachers | same file |
+| Selected answer nearly invisible in the teacher preview | same file |
+| Unsaved edits lost through the app menu or a reload | same file |
+
+Biochemistry missions 1 and 2 were replaced with the owner's written liver questions (mission 3 unchanged). The two-observation exercise on the chemistry panel, its keyboard text version and its browser tests (`point-text.spec.ts` and the related cases) went with the old mission 2. Screenshot references for the biochemistry hero, trophy and penalized result were updated after visual comparison.
+
+Final run on the resulting code: backend 318/318, web unit 405/405, browser 610/610, build within budget. **No adversarial review round has been run since these fixes and the new questions**, so the skill's convergence is still not reached.
+
+Still open (P2/P3, among others): the attempt view says "Your answer" to the teacher; the French CSV export keeps English values; the preview does not behave exactly like a student attempt; "Delete this question" has no confirmation.

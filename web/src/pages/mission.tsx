@@ -605,7 +605,7 @@ export function Mission({ initial, onExit, onDone, onReturnToLab, onStartMission
                 {revealed.map((v, i) => (
                   <div className={`value ${v.flag ? 'flagged' : ''}`} role="listitem" key={`${v.name}-${i}`}>
                     <span>{t(v.name)}</span>
-                    <b>{v.value} <small>{v.unit}</small></b>
+                    <b>{v.value} <small>{v.unit && t(v.unit)}</small></b>
                     {v.ref && <em>{t('Reference {ref}', { ref: v.ref })}</em>}
                     {v.flag ? <strong className="flag">{t(FLAG_WORDS[v.flag] ?? v.flag)}</strong> : null}
                   </div>
