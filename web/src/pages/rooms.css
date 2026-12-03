@@ -83,7 +83,6 @@
 .room-picture-frame.pickable{cursor:crosshair}
 .room-picture-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
 .room-picture-frame svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.room-picture figcaption{color:var(--muted);font-size:12px;line-height:1.5}
 .room-picture-missing{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 .room-mark circle{fill:none;stroke-width:4;vector-effect:non-scaling-stroke;stroke:#fff}
 .room-mark circle.dot{fill:#fff;stroke:none}

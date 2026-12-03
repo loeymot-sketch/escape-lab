@@ -131,7 +131,7 @@ export default {
   'Accepted answers': 'Réponses acceptées',
   'Accents, case, punctuation and extra spaces are ignored. Add every spelling a correct student might type.': 'Accents, majuscules, ponctuation et espaces en trop sont ignorés. Ajoutez chaque écriture qu’un étudiant qui sait pourrait taper.',
   'Forgive one typo': 'Pardonner une faute de frappe',
-  'Only for answers of 5 letters or more, never for numbers.': 'Seulement pour les réponses de 5 lettres ou plus, jamais pour les nombres.',
+  'Only for answers of 7 characters or more without digits; the first letter must be right.': 'Seulement pour les réponses d’au moins 7 caractères, sans chiffre ; la première lettre doit être juste.',
   'Trap answers': 'Réponses pièges',
   'Typical wrong answers that deserve their own explanation (they are counted as traps in your results).': 'Mauvaises réponses typiques qui méritent leur propre explication (comptées comme pièges dans vos résultats).',
   'Typical wrong values: wrong unit, forgotten conversion, a step skipped.': 'Valeurs fausses typiques : mauvaise unité, conversion oubliée, étape sautée.',

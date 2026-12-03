@@ -418,7 +418,7 @@ export function QuestionEditor({ q, onChange, problems }: { q: Question; onChang
       {q.type === 'text' && (
         <>
           <StringList title={t('Accepted answers')} help={t('Accents, case, punctuation and extra spaces are ignored. Add every spelling a correct student might type.')} values={q.accepted} min={1} max={10} maxLength={120} onChange={(accepted) => onChange({ ...q, accepted })} />
-          <Toggle checked={q.typoTolerance} onChange={(v) => onChange({ ...q, typoTolerance: v })} label={t('Forgive one typo')} help={t('Only for answers of 5 letters or more, never for numbers.')} />
+          <Toggle checked={q.typoTolerance} onChange={(v) => onChange({ ...q, typoTolerance: v })} label={t('Forgive one typo')} help={t('Only for answers of 7 characters or more without digits; the first letter must be right.')} />
           <TrapList kind="text" traps={q.traps.map((x) => ({ key: x.answer, feedback: x.feedback }))} onChange={(traps) => onChange({ ...q, traps: traps.map((x) => ({ answer: x.key, feedback: x.feedback })) })} />
         </>
       )}

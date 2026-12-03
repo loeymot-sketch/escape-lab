@@ -44,7 +44,6 @@ export function RoomPicture({ image, marks = [], onPick, children, label }: { im
         </svg>
       </div>
       </div>
-      <figcaption>{image.alt}</figcaption>
     </figure>
   );
 }

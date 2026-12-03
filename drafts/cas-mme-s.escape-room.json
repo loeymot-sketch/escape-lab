@@ -1,0 +1,143 @@
+{
+  "kind": "escape-lab-room",
+  "version": 1,
+  "doc": {
+    "title": "Cas clinique — Mme S., 52 ans",
+    "discipline": "biochemistry",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "choice",
+        "prompt": "Quel est le syndrome biologique prédominant ?",
+        "multiple": false,
+        "explanation": "Augmentation marquée des PAL, de la GGT et de la bilirubine conjuguée.",
+        "hints": [],
+        "points": 10,
+        "options": [
+          {
+            "id": "a",
+            "label": "Cytolyse pure",
+            "correct": false
+          },
+          {
+            "id": "b",
+            "label": "Cholestase",
+            "correct": true
+          },
+          {
+            "id": "c",
+            "label": "Insuffisance hépatocellulaire",
+            "correct": false
+          }
+        ],
+        "context": "Cas clinique — Mme S., 52 ans. Douleur de l’hypochondre droit, ictère, prurit, urines foncées et selles décolorées. Résultats biologiques fournis : ALAT : 65 (N : 7–50) ; PAL : 680 (N : 100–290) ; GGT : 320 (N : <40) ; Bilirubine totale : 14 µmol/L (N : <17) ; Bilirubine conjuguée : 115 µmol/L (N : <5)."
+      },
+      {
+        "id": "q2",
+        "type": "choice",
+        "prompt": "Pourquoi les urines sont-elles foncées et les selles décolorées ?",
+        "multiple": false,
+        "explanation": "",
+        "hints": [],
+        "points": 10,
+        "options": [
+          {
+            "id": "a",
+            "label": "Hémolyse",
+            "correct": false
+          },
+          {
+            "id": "b",
+            "label": "La bilirubine conjuguée est hydrosoluble, passe dans les urines et n’atteint pas l’intestin",
+            "correct": true
+          },
+          {
+            "id": "c",
+            "label": "Défaut de synthèse de l’albumine",
+            "correct": false
+          }
+        ],
+        "context": "Cas clinique — Mme S., 52 ans. Douleur de l’hypochondre droit, ictère, prurit, urines foncées et selles décolorées. Résultats biologiques fournis : ALAT : 65 (N : 7–50) ; PAL : 680 (N : 100–290) ; GGT : 320 (N : <40) ; Bilirubine totale : 14 µmol/L (N : <17) ; Bilirubine conjuguée : 115 µmol/L (N : <5)."
+      },
+      {
+        "id": "q3",
+        "type": "choice",
+        "prompt": "Quelle précaution pré-analytique faut-il prendre pour le dosage de la bilirubine ?",
+        "multiple": false,
+        "explanation": "Protéger de la lumière, car la bilirubine est photosensible.",
+        "hints": [],
+        "points": 10,
+        "options": [
+          {
+            "id": "a",
+            "label": "Conserver sur glace",
+            "correct": false
+          },
+          {
+            "id": "b",
+            "label": "Protéger de la lumière",
+            "correct": true
+          },
+          {
+            "id": "c",
+            "label": "Utiliser un tube EDTA",
+            "correct": false
+          }
+        ],
+        "context": "Cas clinique — Mme S., 52 ans. Douleur de l’hypochondre droit, ictère, prurit, urines foncées et selles décolorées. Résultats biologiques fournis : ALAT : 65 (N : 7–50) ; PAL : 680 (N : 100–290) ; GGT : 320 (N : <40) ; Bilirubine totale : 14 µmol/L (N : <17) ; Bilirubine conjuguée : 115 µmol/L (N : <5)."
+      },
+      {
+        "id": "q-sup",
+        "type": "choice",
+        "prompt": "Quel est le marqueur enzymatique le plus spécifique d’une atteinte hépatique ?",
+        "multiple": false,
+        "explanation": "",
+        "hints": [],
+        "points": 10,
+        "options": [
+          {
+            "id": "a",
+            "label": "ASAT",
+            "correct": false
+          },
+          {
+            "id": "b",
+            "label": "ALAT",
+            "correct": true
+          },
+          {
+            "id": "c",
+            "label": "LDH",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "type": "choice",
+        "prompt": "Quel aspect de l’électrophorèse des protéines sériques peut être observé dans une cirrhose décompensée ?",
+        "multiple": false,
+        "explanation": "Diminution de l’albumine et augmentation des IgA, avec fusion des zones bêta et gamma.",
+        "hints": [],
+        "points": 10,
+        "options": [
+          {
+            "id": "a",
+            "label": "Pic monoclonal dans la zone gamma",
+            "correct": false
+          },
+          {
+            "id": "b",
+            "label": "Pont bêta-gamma",
+            "correct": true
+          },
+          {
+            "id": "c",
+            "label": "Hyperalbuminémie",
+            "correct": false
+          }
+        ]
+      }
+    ]
+  }
+}
