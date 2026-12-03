@@ -306,7 +306,7 @@ test.describe('observation recovery and association guidance', () => {
 test.describe('discipline-specific mission scenes', () => {
   for (const caseFile of [
     { lab: 'Hematology Lab', mission: 'Blood Smear Code', asset: 'mission-hematology-investigation' },
-    { lab: 'Clinical Biochemistry Lab', mission: 'Organ Rescue Mission', asset: '6.webp' },
+    { lab: 'Clinical Biochemistry Lab', mission: 'Clinical Case 1: The Biliary Obstruction Emergency', asset: '7.webp' },
   ]) {
     test(`${caseFile.mission} uses a dedicated evidence scene`, async ({ page }) => {
       await resetDemo(page);
@@ -328,7 +328,7 @@ test.describe('every playable mission has its own evidence scene', () => {
     { id: 'mic-01', lab: 'Microbiology Lab', mission: 'Microbe Detective', asset: '4.webp', before: [] },
     { id: 'mic-02', lab: 'Microbiology Lab', mission: 'Gram Stain Challenge', asset: '5.webp', before: ['mic-01'] },
     { id: 'mic-03', lab: 'Microbiology Lab', mission: 'Petri Dish Mystery', asset: 'mission-microbiology-petri', before: ['mic-01', 'mic-02'] },
-    { id: 'bio-01', lab: 'Clinical Biochemistry Lab', mission: 'Organ Rescue Mission', asset: '6.webp', before: [] },
+    { id: 'bio-01', lab: 'Clinical Biochemistry Lab', mission: 'Clinical Case 1: The Biliary Obstruction Emergency', asset: '7.webp', before: [] },
     { id: 'bio-02', lab: 'Clinical Biochemistry Lab', mission: 'Lab Value Hacker', asset: '7.webp', before: ['bio-01'] },
     { id: 'bio-03', lab: 'Clinical Biochemistry Lab', mission: 'Acid-Base Emergency', asset: 'mission-biochemistry-acid-base', before: ['bio-01', 'bio-02'] },
   ]) {

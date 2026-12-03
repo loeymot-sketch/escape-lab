@@ -282,16 +282,15 @@ test.describe('phone polish', () => {
   test('the image label sits below the picture and the marker is a 24px ring that leaves the value readable', async ({ page }) => {
     await resetDemo(page);
     const token = await sessionToken(page);
-    await completeMissionViaApi(token, 'bio-01');
-    await openAttemptAt(page, 'bio-02', 0);
+    await openAttemptAt(page, 'hem-01', 0);
     const image = (await page.locator('.scientific').boundingBox())!;
     expect((await page.locator('.image-watermark').boundingBox())!.y).toBeGreaterThanOrEqual(image.y + image.height - 1);
-    await clickArtwork(page, ARTWORK.panel);
+    await clickArtwork(page, ARTWORK.smear);
     const marker = (await page.locator('.marker').boundingBox())!;
     expect(marker.width).toBeLessThanOrEqual(24);
     expect(marker.width).toBeGreaterThanOrEqual(22);
     const art = (await page.locator('.scientific-image').boundingBox())!;
-    expect(Math.abs(marker.x + marker.width / 2 - (art.x + (art.width * ARTWORK.panel.x) / ARTWORK.panel.width))).toBeLessThan(2);
+    expect(Math.abs(marker.x + marker.width / 2 - (art.x + (art.width * ARTWORK.smear.x) / ARTWORK.smear.width))).toBeLessThan(2);
     expect(await page.locator('.marker').evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
   });
 

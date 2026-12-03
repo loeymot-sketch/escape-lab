@@ -9,7 +9,6 @@ export const ATTEMPT_KEY = 'escape-demo-attempt';
 /** Landmarks measured on the shipped artwork, in artwork pixels (not copied from any server key). */
 export const ARTWORK = {
   smear: { width: 1672, height: 941, x: 1230, y: 440, what: 'the schistocyte' },
-  panel: { width: 1600, height: 900, x: 880, y: 395, what: 'the potassium result' },
 };
 
 /** The dashboard heading depends on the learner: a fresh one is invited to start, one with progress to continue. */

@@ -7,7 +7,7 @@ const snapshotStyle = fileURLToPath(new URL('./support/component-snapshots.css',
 const rooms = [
   { slug: 'hematology', tone: 'red', name: 'Hematology', fr: 'Hématologie', lab: 'Hematology Lab', mission: 'Blood Smear Code', emblem: 'droplet' },
   { slug: 'microbiology', tone: 'teal', name: 'Microbiology', fr: 'Microbiologie', lab: 'Microbiology Lab', mission: 'Petri Dish Mystery', emblem: 'microscope' },
-  { slug: 'biochemistry', tone: 'gold', name: 'Clinical Biochemistry', fr: 'Biochimie clinique', lab: 'Clinical Biochemistry Lab', mission: 'Organ Rescue Mission', emblem: 'flask-conical' },
+  { slug: 'biochemistry', tone: 'gold', name: 'Clinical Biochemistry', fr: 'Biochimie clinique', lab: 'Clinical Biochemistry Lab', mission: 'Clinical Case 1: The Biliary Obstruction Emergency', emblem: 'flask-conical' },
 ] as const;
 
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

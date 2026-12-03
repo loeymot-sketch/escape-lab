@@ -728,7 +728,7 @@ html[data-reduce-motion="true"] .timer.critical { animation: none; }
 .dashboard-recommended h2, .teacher-rooms-teaser h2 { margin: 4px 0 4px; color: #f1f9ff; font-size: 18px; }
 .dashboard-recommended p, .teacher-rooms-teaser p { margin: 0; color: #a9c4d8; font-size: 13px; line-height: 1.5; }
 .dashboard-recommended .ghost, .teacher-rooms-teaser .ghost { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding-inline: 18px; border-radius: 12px; white-space: nowrap; }
-@media (max-width: 600px) { .dashboard-recommended, .teacher-rooms-teaser { grid-template-columns: minmax(0,1fr); } .dashboard-recommended .ghost, .teacher-rooms-teaser .ghost { width: 100%; justify-content: center; } .route-strip { padding: 12px; } }
+@media (max-width: 600px) { .dashboard-recommended, .teacher-rooms-teaser { grid-template-columns: minmax(0,1fr); } .dashboard-recommended .ghost, .teacher-rooms-teaser .ghost { width: 100%; justify-content: center; white-space: normal; text-align: center; padding-block: 8px; } .route-strip { padding: 12px; } }
 /* Focus: persistent glow reserved for the action and the reward; information cards stay flat (report §1). */
 .case-panel { box-shadow: 0 16px 38px rgb(0 0 0 / 20%); }
 .case-aside .aside-card, .values .value, .values-block { box-shadow: none; }

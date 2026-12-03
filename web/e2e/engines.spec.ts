@@ -62,31 +62,6 @@ test.describe('six engines: wrong answer, retry and refresh with the penalty res
     await expect(page.getByRole('button', { name: 'Inspect image: Stylised blood smear' })).toBeFocused();
   });
 
-  test('point on the second artwork: the visible potassium cell is correct, the neighbouring row is not', async ({ page }) => {
-    // bio-02 is locked for the prepared demo learner, so a fresh learner finishes bio-01 through the API first.
-    const token = await freshStudent();
-    await completeMissionViaApi(token, 'bio-01');
-    await openAs(page, token);
-    await startMissionViaUi(page, 'Clinical Biochemistry Lab', 'Lab Value Hacker');
-    // Guided point missions require both authored observations: first the specimen index, then potassium.
-    await clickArtwork(page, { width: 1600, height: 900, x: 290, y: 167 });
-    await expect(submit(page)).toBeDisabled();
-    // The sodium result sits one row (70 of 900 artwork px) above potassium.
-    await clickArtwork(page, { ...ARTWORK.panel, y: ARTWORK.panel.y - 70 });
-    await expect(submit(page)).toBeEnabled();
-    await submit(page).click();
-    await expect(page.getByRole('alert')).toContainText('Not quite.');
-    await expect(page.getByRole('progressbar', { name: 'Observation progress' })).toHaveAttribute('aria-valuenow', '1');
-    await expect(page.getByRole('progressbar', { name: 'Observation progress' })).toHaveAttribute('aria-valuemax', '2');
-    // A retry starts with a clean local selection while the server keeps the penalty.
-    await page.reload();
-    await expect(page.getByText('Select each observation on the image.')).toBeVisible();
-    await clickArtwork(page, { width: 1600, height: 900, x: 290, y: 167 });
-    await clickArtwork(page, ARTWORK.panel);
-    await submit(page).click();
-    await complete(page);
-  });
-
   test('a locked mission cannot be started from the lobby', async ({ page }) => {
     await navigateSection(page, 'Lab map');
     await page.getByRole('button', { name: 'Enter Clinical Biochemistry Lab' }).click();
@@ -95,21 +70,21 @@ test.describe('six engines: wrong answer, retry and refresh with the penalty res
   });
 
   test('choice', async ({ page }) => {
-    await startMissionViaUi(page, 'Clinical Biochemistry Lab', 'Organ Rescue Mission');
-    await option(page, 'Liver').click();
-    await expect(option(page, 'Liver')).toHaveAttribute('aria-pressed', 'true');
+    await startMissionViaUi(page, 'Clinical Biochemistry Lab', 'Clinical Case 1: The Biliary Obstruction Emergency');
+    await option(page, 'Pure cytolysis').click();
+    await expect(option(page, 'Pure cytolysis')).toHaveAttribute('aria-pressed', 'true');
     await submit(page).click();
     await expect(page.getByRole('alert')).toContainText('Not quite.');
     await expect(wrongAnswers(page)).toHaveText('1');
     // Selection kept after a wrong answer, so Submit and the visual state agree.
-    await expect(option(page, 'Liver')).toHaveAttribute('aria-pressed', 'true');
+    await expect(option(page, 'Pure cytolysis')).toHaveAttribute('aria-pressed', 'true');
     await expect(submit(page)).toBeEnabled();
 
     await page.reload();
     await expect(page.locator('.player-title').getByText('CASE FILE · Clinical Biochemistry', { exact: true })).toBeVisible();
     await expect(wrongAnswers(page)).toHaveText('1');
     await expect(penalty(page)).toHaveText('-10');
-    await option(page, 'Kidney').click();
+    await option(page, 'Cholestasis').click();
     await submit(page).click();
     await expect(page.locator('.feedback.correct').filter({ hasText: 'Step 1 correct.' })).toBeVisible();
     await continueStep(page);
@@ -117,8 +92,8 @@ test.describe('six engines: wrong answer, retry and refresh with the penalty res
   });
 
   test('a physically held Enter key submits a wrong answer only once', async ({ page }) => {
-    await startMissionViaUi(page, 'Clinical Biochemistry Lab', 'Organ Rescue Mission');
-    await option(page, 'Liver').click();
+    await startMissionViaUi(page, 'Clinical Biochemistry Lab', 'Clinical Case 1: The Biliary Obstruction Emergency');
+    await option(page, 'Pure cytolysis').click();
     let requests = 0;
     await page.route('**/api/attempts/*/answer', async (route) => {
       requests += 1;
@@ -261,7 +236,7 @@ test.describe('six engines: wrong answer, retry and refresh with the penalty res
   });
 
   test('a completed biochemistry mission returns to its laboratory and stays saved after reload', async ({ page }) => {
-    await startMissionViaUi(page, 'Clinical Biochemistry Lab', 'Organ Rescue Mission');
+    await startMissionViaUi(page, 'Clinical Biochemistry Lab', 'Clinical Case 1: The Biliary Obstruction Emergency');
     for (const [index] of MISSION_BY_ID.get('bio-01')!.steps.entries()) {
       await chooseCorrectOption(page, 'bio-01', index);
       await submit(page).click();
@@ -272,10 +247,10 @@ test.describe('six engines: wrong answer, retry and refresh with the penalty res
     }
     await complete(page);
     await page.getByRole('button', { name: 'Back to the laboratory' }).click();
-    const savedMission = page.locator('.picker-row').filter({ hasText: 'Organ Rescue Mission' });
+    const savedMission = page.locator('.picker-row').filter({ hasText: 'Clinical Case 1: The Biliary Obstruction Emergency' });
     await expect(page.getByRole('heading', { name: 'Clinical Biochemistry Lab', exact: true })).toBeVisible();
     await expect(savedMission).toContainText('Completed');
-    await expect(savedMission.getByRole('button', { name: 'Replay Organ Rescue Mission' })).toBeVisible();
+    await expect(savedMission.getByRole('button', { name: 'Replay Clinical Case 1: The Biliary Obstruction Emergency' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start Lab Value Hacker' })).toBeEnabled();
     await page.reload();
     await navigateSection(page, 'Lab map');

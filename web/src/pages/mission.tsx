@@ -27,7 +27,8 @@ const labArtwork = (missionId: string, ordinal: number) => {
   const n = +missionId.at(-1)!;
   if (missionId[2] === 'm') return n === 1 ? hematologyArt : `/${n}.webp`;
   if (missionId[2] === 'c') return n === 3 ? microbiologyArt : `/${n + 3}.webp`;
-  if (missionId[2] === 'o') return n === 3 ? biochemistryArt : `/${n + 5}.webp`;
+  // bio-01 is a liver case: it shares the organ-panel scene of bio-02 (/6.webp pictures a kidney).
+  if (missionId[2] === 'o') return n === 3 ? biochemistryArt : '/7.webp';
   return `/${missionId[2] === 's' ? ordinal + 7 : 13}.webp`;
 };
 

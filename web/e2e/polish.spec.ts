@@ -116,16 +116,15 @@ test.describe('illustrative image label and marker', () => {
   test('the hotspot marker is a ring centred on the key and leaves the value readable', async ({ page }) => {
     await resetDemo(page);
     const token = await sessionToken(page);
-    await completeMissionViaApi(token, 'bio-01');
-    await openAttemptAt(page, 'bio-02', 0);
-    await clickArtwork(page, ARTWORK.panel);
+    await openAttemptAt(page, 'hem-01', 0);
+    await clickArtwork(page, ARTWORK.smear);
     const marker = page.locator('.marker');
     const box = (await marker.boundingBox())!;
     expect(box.width).toBeLessThanOrEqual(28);
     expect(await marker.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
     const image = (await page.locator('.scientific-image').boundingBox())!;
-    expect(Math.abs(box.x + box.width / 2 - (image.x + (image.width * ARTWORK.panel.x) / ARTWORK.panel.width))).toBeLessThan(2);
-    expect(Math.abs(box.y + box.height / 2 - (image.y + (image.height * ARTWORK.panel.y) / ARTWORK.panel.height))).toBeLessThan(2);
+    expect(Math.abs(box.x + box.width / 2 - (image.x + (image.width * ARTWORK.smear.x) / ARTWORK.smear.width))).toBeLessThan(2);
+    expect(Math.abs(box.y + box.height / 2 - (image.y + (image.height * ARTWORK.smear.y) / ARTWORK.smear.height))).toBeLessThan(2);
   });
 });
 
