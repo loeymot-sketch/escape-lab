@@ -1,6 +1,6 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEMO_PASSWORD, DEMO_STUDENT_EMAIL, DEMO_TEACHER_EMAIL, seedDemo } from '../src/demo.ts';
+import { DEMO_PASSWORD, DEMO_STUDENT_EMAIL, DEMO_TEACHER_EMAIL, seedDemo, KNOWN_SEED, pickPlan } from '../src/demo.ts';
 import { harness } from './helpers.ts';
 import type { Harness } from './helpers.ts';
 
@@ -201,4 +201,8 @@ test('Teacher Studio showcase: three published rooms with simulated class result
   await h.call('POST', '/api/rooms/room-demo-smear/start', { token: alex, body: {} });
   assert.equal((await h.call('POST', '/api/demo/reset', { token: alex })).status, 200);
   assert.ok((await h.call('GET', '/api/rooms', { token: alex })).body.rooms.every((r: { activeAttemptId: unknown }) => r.activeAttemptId === null));
+});
+
+test('the demo class plan is found on the first try: a search at start-up outlasts the time the hosted API gets to boot', () => {
+  assert.equal(pickPlan(Date.UTC(2026, 11, 3, 12)).seed, KNOWN_SEED);
 });

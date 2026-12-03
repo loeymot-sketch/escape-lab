@@ -196,10 +196,11 @@ export function planMetrics(students: PlanStudent[]) {
   };
 }
 
-const KNOWN_SEED = 461;
+export const KNOWN_SEED = 486;
 /** Picks the first seed whose class averages round to the design's 81% accuracy and 73% completion. */
 export function pickPlan(base: number) {
-  // The search is deterministic and independent of `base`; 461 is its first hit (about a minute to rediscover).
+  // The search is deterministic and independent of `base`; KNOWN_SEED is its first hit and takes about a minute to rediscover, longer than the
+  // hosted API is given to start. Changing a standard mission's number of steps moves the hit: update KNOWN_SEED (a test checks it).
   const seeds = [KNOWN_SEED, ...Array.from({ length: 1200 }, (_, i) => i + 1)];
   for (const seed of seeds) {
     const p = classPlan(base, seed);
