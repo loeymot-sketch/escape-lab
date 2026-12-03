@@ -29,7 +29,8 @@ test('every step is internally consistent and its authored key is accepted', () 
   for (const m of MISSIONS) {
     assert.ok(m.timeLimitSec > 0 && m.estMinutes > 0);
     for (const s of m.steps) {
-      assert.ok(s.explanation.length > 20 && s.recheck.length > 10 && s.hints.length >= 1, `${s.id} has teaching text`);
+      // The owner-written biochemistry questions came without hints: none are invented for them.
+      assert.ok(s.explanation.length > 20 && s.recheck.length > 10 && (s.hints.length >= 1 || /^bio-0[12]-/.test(s.id)), `${s.id} has teaching text`);
       assert.ok(checkResponse(s, correct(s)).correct, `${s.id} authored key is accepted`);
       const k = s.key;
       if (k.kind === 'choice') assert.ok(s.data.options!.some((o) => o.id === k.answer), `${s.id} answer is an option`);
@@ -91,10 +92,9 @@ test('image hotspots sit on the visible feature of the shipped artwork (percent 
   // Landmarks measured on the artwork files in web/src/assets, in artwork pixels.
   const artwork: Record<string, { w: number; h: number; feature: { x: number; y: number }; what: string }> = {
     'smear-schistocyte-01': { w: 1672, h: 941, feature: { x: 1230, y: 440 }, what: 'the schistocyte in blood-smear-hero.png' },
-    'panel-hemolysis-01': { w: 1600, h: 900, feature: { x: 880, y: 395 }, what: 'the potassium result cell in chemistry-panel.svg' },
   };
   const points = MISSIONS.flatMap((m) => m.steps).filter((s) => s.key.kind === 'point');
-  assert.equal(points.length, 2);
+  assert.equal(points.length, 1);
   for (const s of points) {
     const k = s.key as { kind: 'point'; x: number; y: number; r: number };
     const art = artwork[s.data.image!.asset];
@@ -104,7 +104,6 @@ test('image hotspots sit on the visible feature of the shipped artwork (percent 
     assert.ok(Math.hypot(dx, dy) < 0.5, `${s.id} key is on ${art.what}`);
     assert.ok(k.r >= 4 && k.r <= 8, `${s.id} hotspot radius is a fair target`);
   }
-  assert.notEqual(points[0]!.data.image!.asset, points[1]!.data.image!.asset, 'each point mission has its own artwork');
 });
 
 test('every guided visual step keeps public labels and private targets in exact one-to-one parity', () => {
@@ -133,4 +132,16 @@ test('every guided visual step keeps public labels and private targets in exact 
     assert.equal(serialized.includes('"x"'), false, `${step.id} does not publish x coordinates`);
     assert.equal(serialized.includes('"y"'), false, `${step.id} does not publish y coordinates`);
   }
+});
+
+test('biochemistry missions 1 and 2 carry the owner-written liver questions, mission 3 is unchanged', () => {
+  const [m1, m2, m3] = missionsOf('biochemistry');
+  assert.deepEqual([m1!.steps.length, m2!.steps.length, m3!.id], [3, 2, 'bio-03']);
+  for (const s of [...m1!.steps, ...m2!.steps]) {
+    assert.deepEqual(s.key, { kind: 'choice', answer: 'B' });
+    assert.equal(s.data.options!.length, 3);
+  }
+  assert.deepEqual(m1!.steps[0]!.data.values!.map((v) => `${v.name} ${v.value} ${v.unit} ${v.ref}`), [
+    'ALT 65 IU/L 7-50', 'ALP 680 IU/L 100-290', 'GGT 320 IU/L <40', 'Total bilirubin 140 µmol/L <17', 'Conjugated bilirubin 115 µmol/L <5',
+  ]);
 });

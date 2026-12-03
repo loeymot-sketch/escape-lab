@@ -513,7 +513,7 @@ export function Mission({ initial, onExit, onDone, onReturnToLab, onStartMission
     </div>
   );
 
-  const assistant = narrow
+  const assistant = step.hintsAvailable === 0 ? null : narrow
     ? (
       <div className="assistant-inline">
         <div className="eyebrow">{t('LAB ASSISTANT · BETA')}</div>

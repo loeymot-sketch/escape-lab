@@ -168,11 +168,13 @@ test('every engine accepts its correct answer and rejects an incorrect one', asy
 
 test('steppers reveal values progressively', async () => {
   const u = await h.signup('Reveal');
-  const m = mission('bio-01');
+  await solve(h, u.token, 'hem-01');
+  await solve(h, u.token, 'hem-02');
+  const m = mission('hem-03');
   const a = (await h.call('POST', `/api/missions/${m.id}/start`, { token: u.token })).body.attempt;
-  assert.deepEqual(a.revealed.map((v: any) => v.name), ['Creatinine', 'BUN']);
+  assert.deepEqual(a.revealed.map((v: any) => v.name), ['Hb', 'MCV']);
   const r = await h.call('POST', `/api/attempts/${a.attemptId}/answer`, { token: u.token, body: { stepId: m.steps[0]!.id, response: correct(m.steps[0]!) } });
-  assert.deepEqual(r.body.attempt.revealed.map((v: any) => v.name), ['Creatinine', 'BUN', 'Potassium', 'Sodium']);
+  assert.deepEqual(r.body.attempt.revealed.map((v: any) => v.name), ['Hb', 'MCV', 'Ferritin', 'TIBC', 'RDW']);
 });
 
 // ------------------------------------------------------- scoring and XP

@@ -12,9 +12,9 @@ import {
 } from '../lib/rooms';
 import { RoomPicture, RoomQuestion, type Mark } from '../components/room-play';
 import { ReviewBody, ZoneShapes, describeExpected } from '../components/room-review';
-import { AddQuestion, Field, ImagePicker, QuestionEditor, TextArea, Toggle, cloneQuestion } from '../components/studio-editors';
+import { AddQuestion, Field, ImagePicker, NumberInput, QuestionEditor, TextArea, Toggle, cloneQuestion } from '../components/studio-editors';
 import { formatDateTime, formatInt, plural, t } from '../i18n';
-import { FacultyDemoNote, PageIntro, useDocumentTitle } from '../ui/common';
+import { FacultyDemoNote, PageIntro, useDocumentTitle, useLeaveGuard } from '../ui/common';
 import { EmptyPanel, ErrorPanel, Loaded, describeError, useLoad } from '../ui/state';
 import './studio.css';
 import './rooms.css';
@@ -201,7 +201,9 @@ function Editor({ initial, classes, go }: { initial: Room; classes: FacultyClass
   const [problems, setProblems] = useState<string[]>([]);
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState('');
-  const [leaving, setLeaving] = useState<Screen | null>(null);
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const askBeforeLeaving = useCallback((proceed: () => void) => { setLeaving(() => proceed); window.scrollTo?.({ top: 0 }); }, []);
+  useLeaveGuard(dirty ? askBeforeLeaving : null);
 
   // The document being edited, read when a save answers: text typed while the request was in flight must not be replaced by the saved copy.
   const latest = useRef(doc);
@@ -250,7 +252,7 @@ function Editor({ initial, classes, go }: { initial: Room; classes: FacultyClass
     try { setRoom(expectRecord<Room>(await api(`/studio/rooms/${room.id}/classes`, { method: 'PUT', body: JSON.stringify({ classIds: next }) }), 'doc')); } catch (e) { setError(e); } finally { setBusy(null); }
   };
 
-  const navigate = (s: Screen) => { if (dirty) setLeaving(s); else go(s); };
+  const navigate = (s: Screen) => { if (dirty) setLeaving(() => () => go(s)); else go(s); };
   const addQuestion = (type: QuestionType) => { edit({ ...doc, questions: [...doc.questions, blankQuestion(type)] }); setCurrent(doc.questions.length); setTab('questions'); };
 
   const byQuestion = useMemo(() => {
@@ -289,8 +291,8 @@ function Editor({ initial, classes, go }: { initial: Room; classes: FacultyClass
       {leaving && (
         <div className="studio-banner" role="alertdialog" aria-label={t('Unsaved changes')}>
           <AlertTriangle size={16} aria-hidden="true" /> {t('You have unsaved changes.')}
-          <button type="button" className="primary" onClick={() => void save().then((ok) => { if (ok) go(leaving); })}>{t('Save and leave')}</button>
-          <button type="button" className="ghost" onClick={() => go(leaving)}>{t('Leave without saving')}</button>
+          <button type="button" className="primary" onClick={() => void save().then((ok) => { if (ok) leaving(); })}>{t('Save and leave')}</button>
+          <button type="button" className="ghost" onClick={() => leaving()}>{t('Leave without saving')}</button>
           <button type="button" className="text-button" onClick={() => setLeaving(null)}>{t('Stay')}</button>
         </div>
       )}
@@ -423,9 +425,9 @@ function SettingsPane({ doc, edit, classes, room, toggleClass, busy }: { doc: Ro
           </Field>
         )}
         <div className="studio-row">
-          <Field label={t('Time limit (minutes, 0 = none)')}>{(id) => <input id={id} type="number" min={0} max={240} value={Math.round(doc.timeLimitSec / 60)} onChange={(e) => { const m = Math.max(0, Math.min(240, Math.round(Number(e.target.value) || 0))); set({ timeLimitSec: m * 60 }); }} />}</Field>
-          <Field label={t('Pass mark (%)')}>{(id) => <input id={id} type="number" min={0} max={100} value={doc.passPct} onChange={(e) => set({ passPct: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} />}</Field>
-          <Field label={t('Attempts per student (0 = unlimited)')}>{(id) => <input id={id} type="number" min={0} max={20} value={doc.maxAttempts} onChange={(e) => set({ maxAttempts: Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))) })} />}</Field>
+          <Field label={t('Time limit (minutes, 0 = none)')}>{(id) => <NumberInput id={id} integer min={0} max={240} value={Math.round(doc.timeLimitSec / 60)} onCommit={(m) => set({ timeLimitSec: m * 60 })} />}</Field>
+          <Field label={t('Pass mark (%)')}>{(id) => <NumberInput id={id} integer min={0} max={100} value={doc.passPct} onCommit={(n) => set({ passPct: n })} />}</Field>
+          <Field label={t('Attempts per student (0 = unlimited)')}>{(id) => <NumberInput id={id} integer min={0} max={20} value={doc.maxAttempts} onCommit={(n) => set({ maxAttempts: n })} />}</Field>
         </div>
         <p className="studio-help">{t('Each student\'s best score on the room counts as XP for their level and the leaderboard, like a mission.')}</p>
         <Toggle checked={doc.shuffleQuestions} onChange={(v) => set({ shuffleQuestions: v })} label={t('Shuffle the questions for each student')} />
