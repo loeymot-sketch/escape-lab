@@ -232,7 +232,8 @@
 .heatmap-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .heat-dots circle{stroke:#000;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.85}
 .heat-dots circle.right{fill:#4ade80}.heat-dots circle.trap{fill:var(--red)}.heat-dots circle.miss{fill:var(--gold)}
-.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+/* Positioned, so the visually hidden header text of the last column stays inside the scroller instead of widening the page. */
+.table-scroll{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 .results-table{width:100%;border-collapse:collapse;font-size:14px}
 .results-table th,.results-table td{padding:10px 12px;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);white-space:nowrap}
 .results-table thead th button{background:transparent;color:var(--muted);font-weight:700;font-size:12.5px;padding:0}

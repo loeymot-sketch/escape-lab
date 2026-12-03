@@ -46,7 +46,8 @@ export default function StudioPage() {
 
 const loadList = async () => {
   const [rooms, missions] = await Promise.all([api('/studio/rooms'), api('/content/missions')]);
-  return { rooms: expectRecord<{ rooms: RoomSummary[] }>(rooms, 'rooms').rooms, missions: normalizeContentMissions(missions) };
+  const mine = expectRecord<{ rooms: RoomSummary[]; learners: number }>(rooms, 'rooms');
+  return { rooms: mine.rooms, learners: mine.learners, missions: normalizeContentMissions(missions) };
 };
 
 const STATUS_LABELS = { draft: 'Draft', published: 'Published', archived: 'Archived' } as const;
@@ -113,7 +114,7 @@ function StudioList({ go }: { go: (s: Screen) => void }) {
       {error !== null && <div role="alert" className="room-alert"><AlertTriangle size={16} aria-hidden="true" /> {describeError(error)}</div>}
       {imported && <p role="status" className="studio-help warn">{imported}</p>}
       <Loaded load={list.state} label={t('Loading your rooms…')} onRetry={list.reload} level={2}>
-        {({ rooms }) => rooms.length === 0
+        {({ rooms, learners }) => rooms.length === 0
           ? <EmptyPanel title={t('No room yet')}>{t('Create your first room, or copy a built-in mission to adapt it.')}</EmptyPanel>
           : (
             <>
@@ -121,7 +122,7 @@ function StudioList({ go }: { go: (s: Screen) => void }) {
                 <div><b>{rooms.length}</b><span>{plural(rooms.length, 'room')}</span></div>
                 <div><b>{rooms.filter((r) => r.status === 'published').length}</b><span>{t('published')}</span></div>
                 <div><b>{formatInt(rooms.reduce((s, r) => s + r.stats.attempts, 0))}</b><span>{t('student attempts')}</span></div>
-                <div><b>{formatInt(rooms.reduce((s, r) => s + r.stats.students, 0))}</b><span>{t('learners reached')}</span></div>
+                <div><b>{formatInt(learners)}</b><span>{t('learners reached')}</span></div>
               </div>
               <ul className="studio-grid">
                 {rooms.map((r) => {

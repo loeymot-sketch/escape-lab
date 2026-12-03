@@ -154,6 +154,8 @@ export class Studio {
           updatedAt: r.updated_at, publishedAt: r.published_at, classIds: this.classIds(r.id), stats: this.roomStats(r.id), quality: qualityCheck(doc).score,
         };
       }),
+      // Distinct students over all the teacher's rooms: adding up the per-room counts would count a student once per room.
+      learners: this.one<{ n: number }>('SELECT COUNT(DISTINCT a.user_id) AS n FROM room_attempts a JOIN rooms r ON r.id = a.room_id WHERE r.teacher_id = ?', teacherId)!.n,
       limits: { rooms: MAX_ROOMS_PER_TEACHER, questions: ROOM_RULES.maxQuestions },
     };
   }

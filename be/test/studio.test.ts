@@ -534,3 +534,17 @@ test('a finished room adds its best score to the student\'s XP, the leaderboard 
     assert.equal((await h.call('GET', '/api/me', { token: student.token })).body.xp, xp0 + first.score);
   } finally { await h.close(); }
 });
+
+test('audit fix: "learners reached" counts each student once, however many rooms they played', async () => {
+  const { h, teacher, student } = await setup();
+  try {
+    const first = await publishedRoom(h, teacher.token);
+    const second = await publishedRoom(h, teacher.token);
+    for (const room of [first, second]) {
+      assert.equal((await h.call('POST', `/api/rooms/${room.id}/start`, { token: student.token, body: {} })).status, 201);
+    }
+    const list = (await h.call('GET', '/api/studio/rooms', { token: teacher.token })).body;
+    assert.deepEqual(list.rooms.map((r: { stats: { students: number } }) => r.stats.students), [1, 1]);
+    assert.equal(list.learners, 1);
+  } finally { await h.close(); }
+});

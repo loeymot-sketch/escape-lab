@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { navigateSection, ARTWORK, DECISION, apiCall, freshStudent, openAs, caseStatus, clickArtwork, completeLabViaApi, completeMissionViaApi, homeHeading, moveContent, openAttemptAt, openFaculty, openHome, prepareContentStatus, resetDemo, sessionToken, startMissionViaUi, statusPill, submit } from './support/helpers';
+import { navigateSection, ARTWORK, DECISION, apiCall, freshStudent, openAs, caseStatus, clickArtwork, completeLabViaApi, completeMissionViaApi, homeHeading, moveContent, openAttemptAt, openFaculty, openHome, prepareContentStatus, resetDemo, sessionToken, startMissionViaUi, statusPill, submit, teacherToken } from './support/helpers';
 import { auditPage } from './support/audit';
 
 // Runs only in the "mobile-iphone13" project: the iPhone 13 descriptor (390x844, DPR 3, touch, mobile UA).
@@ -472,5 +472,22 @@ test.describe('About & demo guide on the phone', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
     await page.getByRole('button', { name: 'Open Faculty analytics' }).tap();
     await expect(page.getByRole('heading', { name: 'Class intelligence' })).toBeVisible();
+  });
+});
+
+test.describe('Teacher Studio on the phone', () => {
+  test('Teacher Studio results fit the phone: the wide attempts table scrolls inside its own box', async ({ page }) => {
+    // The faculty guest is shared: earlier tests may have left rooms without attempts at the top of the list.
+    expect((await apiCall(await teacherToken(), '/demo/reset', { method: 'POST' })).status).toBe(200);
+    await resetDemo(page);
+    await menuButton(page).tap();
+    await page.getByRole('button', { name: 'Faculty guest' }).tap();
+    await expect(page.getByRole('heading', { name: 'Class intelligence' })).toBeVisible();
+    await tapNav(page, 'Teacher Studio');
+    await page.locator('.studio-card', { hasText: 'frottis' }).getByRole('button', { name: 'Results' }).tap();
+    await expect(page.locator('.results-table tbody tr').first()).toBeVisible();
+    await noOverflow(page, 'studio results');
+    // A page wider than the screen also widens the phone's layout viewport.
+    expect(await page.evaluate(() => window.innerWidth)).toBe(390);
   });
 });

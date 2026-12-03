@@ -12,6 +12,10 @@ export default {
   "Parasitology Lab": "Laboratoire de parasitologie",
   "Blood Bank / Immunohematology Lab": "Laboratoire de banque de sang / d'immuno-hématologie",
   "Molecular Biology Lab": "Laboratoire de biologie moléculaire",
+  // Short names used on the laboratory map cards.
+  "Blood Bank / Immunohematology": "Banque de sang / immuno-hématologie",
+  "Molecular Biology": "Biologie moléculaire",
+  "Quality Management": "Management de la qualité",
   "Cytology Lab": "Laboratoire de cytologie",
   "Histology Lab": "Laboratoire d'histologie",
   "Quality Management Lab": "Laboratoire de management de la qualité",
