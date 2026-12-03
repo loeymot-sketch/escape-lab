@@ -88,7 +88,7 @@
 .aside-card h2{font-size:15px;margin:18px 0 7px;color:#173344}
 .aside-card p{color:#41595e}
 .status-list{margin:0}
-.status-list .status-row{color:#41595e}
+.status-list .status-row{color:#41595e;min-height:44px}
 .status-list dt,.status-list dd{margin:0}
 .status-list dd{color:#173344;font-weight:700}
 .fragment-reveal.inline{max-width:none;margin:14px 0 0;text-align:left}
@@ -166,10 +166,10 @@ nav button.active{background:#e1f0ec;color:#00494b;font-weight:700}
 .landing-kicker{color:#00494b}
 .map-note{color:#41595e}
 .tag{color:#00494b}
-.profile-card p{color:#41595e}
+.profile-card p{color:#acc9dc}
 .hero-science span{color:#fff}
 .visual-caption span{color:#fff}
-.back-button{color:#36525a}
+.back-button{color:#b5cfdf}
 .primary{background:#a8323c}
 .primary:hover{background:#8f2832}
 .primary:disabled{background:#a8323c;color:#fff;opacity:.55}
