@@ -40,7 +40,8 @@ export class Studio {
   now: () => number;
   /** Finished attempts earn XP (room_best, xp_events). Off only for the simulated demo class, whose XP figures are part of the prepared story. */
   awardsXp: boolean;
-  constructor(db: DB, now: () => number = Date.now, opts: { awardsXp?: boolean } = {}) { this.db = db; this.now = now; this.awardsXp = opts.awardsXp ?? true; }
+  private newSalt: () => string;
+  constructor(db: DB, now: () => number = Date.now, opts: { awardsXp?: boolean; newSalt?: () => string } = {}) { this.db = db; this.now = now; this.awardsXp = opts.awardsXp ?? true; this.newSalt = opts.newSalt ?? (() => randomBytes(16).toString('hex')); }
 
   /** A finished attempt: its score becomes the room's best when it beats it, and the improvement is XP (also for the weekly leaderboard). Idempotent. */
   private award(attemptId: string) {
@@ -316,7 +317,7 @@ export class Studio {
       }
       if (doc.questions.length === 0) throw conflict('room_empty', 'This room has no question yet.');
       const id = randomUUID();
-      const salt = randomBytes(16).toString('hex');
+      const salt = this.newSalt();
       const order = doc.shuffleQuestions ? seededShuffle(doc.questions.map((q) => q.id), salt) : doc.questions.map((q) => q.id);
       this.run(`INSERT INTO room_attempts (id, room_id, user_id, room_version, doc_json, salt, order_json, status, current, started_at, max_score)
         VALUES (?,?,?,?,?,?,?,?,?,?,?)`, id, roomId, uid, r.version, r.doc_json, salt, JSON.stringify(order), 'in_progress', 0, this.now(), maxPoints(doc));
