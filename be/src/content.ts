@@ -201,10 +201,13 @@ const mic3: Step[] = [{
 const REREAD_CASE = 'Re-read the clinical picture and the panel before answering again.';
 const REREAD_QUESTION = 'Re-read the question and compare each proposal before answering again.';
 
+// Shown on all three questions: the second and third refer back to the patient.
+const MRS_S = 'Mrs S., 52, presents with intense pain under the right ribs, with frank jaundice, itching (pruritus), very dark urine and pale stools.';
+
 const bio1: Step[] = [
   {
     id: 'bio-01-s1', kind: 'choice', competency: BIO,
-    context: 'Mrs S., 52, presents with intense pain under the right ribs, with frank jaundice, itching (pruritus), very dark urine and pale stools.',
+    context: MRS_S,
     prompt: 'Which biochemical syndrome predominates on this panel?',
     data: { options: abcd('Pure cytolysis', 'Cholestasis', 'Hepatocellular insufficiency'), values: [
       { name: 'ALT', value: '65', unit: 'IU/L', ref: '7-50', flag: 'H' },
@@ -219,6 +222,7 @@ const bio1: Step[] = [
   },
   {
     id: 'bio-01-s2', kind: 'choice', competency: BIO,
+    context: MRS_S,
     prompt: 'Why is the urine dark and the stool pale?',
     data: { options: abcd('Massive destruction of red blood cells', 'Because conjugated bilirubin is water-soluble (it passes into the urine) and no longer reaches the intestine', 'Defective albumin synthesis') },
     key: { kind: 'choice', answer: 'B' },
@@ -228,6 +232,7 @@ const bio1: Step[] = [
   },
   {
     id: 'bio-01-s3', kind: 'choice', competency: BIO,
+    context: MRS_S,
     prompt: 'Which pre-analytical precaution was essential when measuring this bilirubin?',
     data: { options: abcd('Carry the tube on ice', 'Protect the tube from light', 'Use a tube containing EDTA') },
     key: { kind: 'choice', answer: 'B' },
