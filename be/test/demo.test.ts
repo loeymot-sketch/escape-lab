@@ -206,3 +206,14 @@ test('Teacher Studio showcase: three published rooms with simulated class result
 test('the demo class plan is found on the first try: a search at start-up outlasts the time the hosted API gets to boot', () => {
   assert.equal(pickPlan(Date.UTC(2026, 11, 3, 12)).seed, KNOWN_SEED);
 });
+
+test('the showcase class replays identically on every fresh seed, shuffled exam included', async () => {
+  const replay = async () => {
+    const fresh = await harness({ demo: true });
+    try {
+      await seedDemo(fresh.app.db, h.clock.t);
+      return fresh.app.db.prepare('SELECT user_id, room_id, status, score, order_json FROM room_attempts ORDER BY room_id, user_id, started_at').all();
+    } finally { await fresh.close(); }
+  };
+  assert.deepEqual(await replay(), await replay());
+});

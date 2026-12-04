@@ -141,6 +141,9 @@ test('biochemistry missions 1 and 2 carry the owner-written liver questions, mis
     assert.deepEqual(s.key, { kind: 'choice', answer: 'B' });
     assert.equal(s.data.options!.length, 3);
   }
+  // Questions 2 and 3 say "the urine" and "this bilirubin": the patient stays on screen.
+  assert.ok(m1!.steps[0]!.context!.startsWith('Mrs S., 52'));
+  assert.deepEqual(m1!.steps.map((s) => s.context), Array(3).fill(m1!.steps[0]!.context));
   assert.deepEqual(m1!.steps[0]!.data.values!.map((v) => `${v.name} ${v.value} ${v.unit} ${v.ref}`), [
     'ALT 65 IU/L 7-50', 'ALP 680 IU/L 100-290', 'GGT 320 IU/L <40', 'Total bilirubin 140 µmol/L <17', 'Conjugated bilirubin 115 µmol/L <5',
   ]);
